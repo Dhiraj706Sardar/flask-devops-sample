@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: flask-devops-sample
+  labels:
+    app.kubernetes.io/name: flask-devops-sample
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: flask-devops-sample.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: flask-devops-sample
+                port:
+                  name: http

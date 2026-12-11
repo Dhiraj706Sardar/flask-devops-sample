@@ -1,0 +1,41 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: flask-devops-prod
+
+resources:
+  - namespace.yaml
+  - ../../base
+
+images:
+  - name: ghcr.io/dhiraj706sardar/flask-devops-sample
+    newTag: "1.0.0"
+
+replicas:
+  - name: flask-devops-sample
+    count: 3
+
+patches:
+  - target:
+      kind: Deployment
+      name: flask-devops-sample
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/requests/cpu
+        value: 200m
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/requests/memory
+        value: 256Mi
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/cpu
+        value: 1000m
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/memory
+        value: 512Mi
+  - target:
+      kind: Ingress
+      name: flask-devops-sample
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: flask-devops-sample.example.com

@@ -1,0 +1,46 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: flask-devops-dev
+
+resources:
+  - namespace.yaml
+  - ../../base
+
+images:
+  - name: ghcr.io/dhiraj706sardar/flask-devops-sample
+    newTag: latest
+
+replicas:
+  - name: flask-devops-sample
+    count: 1
+
+patches:
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: flask-devops-sample
+    patch: |-
+      $patch: delete
+      apiVersion: autoscaling/v2
+      kind: HorizontalPodAutoscaler
+      metadata:
+        name: flask-devops-sample
+  - target:
+      kind: PodDisruptionBudget
+      name: flask-devops-sample
+    patch: |-
+      $patch: delete
+      apiVersion: policy/v1
+      kind: PodDisruptionBudget
+      metadata:
+        name: flask-devops-sample
+  - target:
+      kind: ConfigMap
+      name: flask-devops-sample-config
+    patch: |-
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: flask-devops-sample-config
+      data:
+        GUNICORN_CMD_ARGS: "--workers=1 --threads=2 --log-level=debug"
