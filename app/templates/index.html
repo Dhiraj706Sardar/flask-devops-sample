@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Task Tracker · Flask DevOps</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <h1>Task Tracker</h1>
+        </div>
+        <div class="topbar-meta">
+          <span id="backend-badge" class="badge" hidden></span>
+          <span id="user-badge" class="user-name" hidden></span>
+          <button id="logout-btn" class="btn btn-secondary btn-sm" type="button" hidden>Log out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="alert-banner" class="alert" role="alert" hidden></div>
+
+      <section id="auth-section" class="card auth-card">
+        <div class="tabs" role="tablist">
+          <button id="tab-login" class="tab active" type="button" role="tab" aria-selected="true">Sign In</button>
+          <button id="tab-register" class="tab" type="button" role="tab" aria-selected="false">Create Account</button>
+        </div>
+
+        <form id="login-form" class="stack">
+          <label class="field">
+            <span>Username or Email</span>
+            <input id="login-identifier" name="identifier" type="text" autocomplete="username" required />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+          </label>
+          <button class="btn btn-primary" type="submit">Sign In</button>
+        </form>
+
+        <form id="register-form" class="stack" hidden>
+          <label class="field">
+            <span>Username</span>
+            <input id="reg-username" name="username" type="text" minlength="3" maxlength="80" autocomplete="username" required />
+          </label>
+          <label class="field">
+            <span>Email</span>
+            <input id="reg-email" name="email" type="email" maxlength="120" autocomplete="email" required />
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input id="reg-password" name="password" type="password" minlength="6" autocomplete="new-password" required />
+          </label>
+          <button class="btn btn-primary" type="submit">Create Account</button>
+        </form>
+      </section>
+
+      <section id="app-section" class="stack-lg" hidden>
+        <div class="stats-grid" aria-label="Task summary">
+          <article class="stat-card">
+            <span class="stat-label">Total</span>
+            <strong id="stat-total" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">To Do</span>
+            <strong id="stat-todo" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">In Progress</span>
+            <strong id="stat-in-progress" class="stat-value">0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">Done</span>
+            <strong id="stat-done" class="stat-value">0</strong>
+          </article>
+        </div>
+
+        <section class="card">
+          <h2 class="section-title">New Task</h2>
+          <form id="task-form" class="task-form">
+            <label class="field span-2">
+              <span>Title</span>
+              <input id="task-title" type="text" maxlength="200" placeholder="e.g., Configure Postgres StatefulSet backup" required />
+            </label>
+            <label class="field">
+              <span>Priority</span>
+              <select id="task-priority">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Status</span>
+              <select id="task-status">
+                <option value="todo" selected>To Do</option>
+                <option value="in_progress">In Progress</option>
+                <option value="done">Done</option>
+              </select>
+            </label>
+            <label class="field span-full">
+              <span>Description</span>
+              <textarea id="task-description" rows="2" placeholder="Optional details..."></textarea>
+            </label>
+            <div class="span-full actions-end">
+              <button class="btn btn-primary" type="submit">Add Task</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <div class="list-header">
+            <h2 class="section-title">Your Tasks</h2>
+            <div class="filters">
+              <select id="filter-status" aria-label="Filter by status">
+                <option value="">All statuses</option>
+                <option value="todo">To Do</option>
+                <option value="in_progress">In Progress</option>
+                <option value="done">Done</option>
+              </select>
+              <select id="filter-priority" aria-label="Filter by priority">
+                <option value="">All priorities</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="task-list" class="task-list"></div>
+          <p id="empty-state" class="empty-state" hidden>No tasks match the current filter.</p>
+        </section>
+      </section>
+    </main>
+
+    <dialog id="edit-dialog" class="dialog">
+      <form id="edit-form" class="stack">
+        <h2 class="section-title">Edit Task</h2>
+        <input id="edit-id" type="hidden" />
+        <label class="field">
+          <span>Title</span>
+          <input id="edit-title" type="text" maxlength="200" required />
+        </label>
+        <label class="field">
+          <span>Description</span>
+          <textarea id="edit-description" rows="3"></textarea>
+        </label>
+        <div class="grid-2">
+          <label class="field">
+            <span>Status</span>
+            <select id="edit-status">
+              <option value="todo">To Do</option>
+              <option value="in_progress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Priority</span>
+            <select id="edit-priority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+        </div>
+        <div class="actions-end">
+          <button id="cancel-edit" class="btn btn-secondary" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Changes</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  </body>
+</html>

@@ -36,6 +36,7 @@ WORKDIR /app
 
 COPY --from=builder /opt/venv /opt/venv
 COPY --chown=10001:10001 app.py .
+COPY --chown=10001:10001 app/ ./app/
 
 USER 10001:10001
 
