@@ -234,7 +234,7 @@ deploy_docker() {
   fi
 
   echo "Building Docker image $FULL_IMAGE..."
-  docker build -t "$FULL_IMAGE" "$SCRIPT_DIR"
+  docker build --build-arg "APP_VERSION=$IMAGE_TAG" -t "$FULL_IMAGE" "$SCRIPT_DIR"
   docker rm -f "$container" >/dev/null 2>&1 || true
 
   if [[ "$ENV_NAME" == "local" ]]; then

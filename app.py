@@ -1,3 +1,5 @@
+import os
+
 from flask import Flask, jsonify
 
 app = Flask(__name__)
@@ -17,7 +19,7 @@ def health():
 def info():
     return jsonify({
         "application": "flask-devops-sample",
-        "version": "1.0.0",
+        "version": os.getenv("APP_VERSION", "1.0.0"),
         "purpose": "Docker, Kubernetes, and GitHub Actions practice"
     })
 

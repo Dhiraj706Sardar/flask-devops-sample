@@ -1,4 +1,6 @@
+import os
 import unittest
+from unittest.mock import patch
 
 from app import app
 
@@ -43,6 +45,13 @@ class FlaskAppTestCase(unittest.TestCase):
                 "purpose": "Docker, Kubernetes, and GitHub Actions practice",
             },
         )
+
+    def test_info_uses_app_version_env_override(self):
+        with patch.dict(os.environ, {"APP_VERSION": "2.1.0"}):
+            response = self.client.get("/api/info")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["version"], "2.1.0")
 
     def test_unknown_route_returns_404(self):
         response = self.client.get("/nonexistent")

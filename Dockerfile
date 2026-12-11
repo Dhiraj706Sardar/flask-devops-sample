@@ -22,13 +22,11 @@ RUN pip install -r requirements.txt
 # Stage 2: Runtime - minimal, non-root production image
 # ==============================================================================
 FROM python:${PYTHON_VERSION} AS runtime
-
-LABEL org.opencontainers.image.title="flask-devops-sample" \
-      org.opencontainers.image.description="Flask DevOps sample application" \
-      org.opencontainers.image.version="1.0.0"
+ARG APP_VERSION=1.0.0
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    APP_VERSION=${APP_VERSION} \
     PATH="/opt/venv/bin:$PATH"
 
 RUN groupadd --system --gid 10001 appgroup \
