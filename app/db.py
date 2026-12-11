@@ -7,9 +7,11 @@ from flask import current_app
 try:
     import psycopg
     from psycopg.rows import dict_row
+    _DB_ERRORS: tuple[type[BaseException], ...] = (psycopg.Error, sqlite3.Error, OSError)
 except ImportError:  # pragma: no cover - optional when running sqlite-only
     psycopg = None
     dict_row = None
+    _DB_ERRORS = (sqlite3.Error, OSError)
 
 
 POSTGRES_SCHEMA = """
@@ -90,7 +92,7 @@ class Database:
             try:
                 yield conn
                 conn.commit()
-            except Exception:
+            except _DB_ERRORS:
                 conn.rollback()
                 raise
             finally:
@@ -99,7 +101,7 @@ class Database:
             try:
                 yield self._memory_conn
                 self._memory_conn.commit()
-            except Exception:
+            except _DB_ERRORS:
                 self._memory_conn.rollback()
                 raise
         else:
@@ -109,7 +111,7 @@ class Database:
             try:
                 yield conn
                 conn.commit()
-            except Exception:
+            except _DB_ERRORS:
                 conn.rollback()
                 raise
             finally:
@@ -167,7 +169,7 @@ class Database:
         try:
             self.fetch_one("SELECT 1 AS ok")
             return True
-        except Exception:
+        except _DB_ERRORS:
             return False
 
 

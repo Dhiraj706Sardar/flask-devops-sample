@@ -19,7 +19,7 @@ def verify_password(password: str, password_hash: str) -> bool:
 
 def create_access_token(user_id: int, username: str) -> tuple[str, int]:
     expires_in = int(current_app.config["JWT_EXPIRES_SECONDS"])
-    now = dt.datetime.now(dt.timezone.utc)
+    now = dt.datetime.now(dt.UTC)
     payload = {
         "sub": str(user_id),
         "username": username,
@@ -35,8 +35,8 @@ def decode_access_token(token: str) -> dict:
     return jwt.decode(token, current_app.config["JWT_SECRET"], algorithms=["HS256"])
 
 
-def revoke_token(jti: str, exp_timestamp: int | float) -> None:
-    ttl = max(int(exp_timestamp - dt.datetime.now(dt.timezone.utc).timestamp()), 1)
+def revoke_token(jti: str, exp_timestamp: float) -> None:
+    ttl = max(int(exp_timestamp - dt.datetime.now(dt.UTC).timestamp()), 1)
     get_cache().set(f"revoked:{jti}", "1", ttl_seconds=ttl)
 
 

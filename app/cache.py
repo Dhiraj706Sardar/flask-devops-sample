@@ -7,8 +7,10 @@ from flask import current_app
 
 try:
     import redis
+    _REDIS_ERRORS: tuple[type[BaseException], ...] = (redis.RedisError, OSError)
 except ImportError:  # pragma: no cover - optional when running without redis
     redis = None
+    _REDIS_ERRORS = (OSError,)
 
 
 class CacheClient:
@@ -42,7 +44,7 @@ class CacheClient:
         if self._redis is not None:
             try:
                 return self._redis.get(key)
-            except Exception:
+            except _REDIS_ERRORS:
                 return None
 
         with self._lock:
@@ -60,7 +62,7 @@ class CacheClient:
             try:
                 self._redis.setex(key, ttl_seconds, value)
                 return
-            except Exception:
+            except _REDIS_ERRORS:
                 return
 
         with self._lock:
@@ -72,7 +74,7 @@ class CacheClient:
             try:
                 self._redis.delete(key)
                 return
-            except Exception:
+            except _REDIS_ERRORS:
                 return
 
         with self._lock:
@@ -83,7 +85,7 @@ class CacheClient:
             return True
         try:
             return bool(self._redis.ping())
-        except Exception:
+        except _REDIS_ERRORS:
             return False
 
 
