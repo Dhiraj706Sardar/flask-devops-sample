@@ -9,7 +9,7 @@ resources:
 
 images:
   - name: ghcr.io/dhiraj706sardar/flask-devops-sample
-    newTag: latest
+    newTag: main
 
 replicas:
   - name: flask-devops-sample
