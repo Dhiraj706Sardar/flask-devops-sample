@@ -6,6 +6,22 @@ from app.db import get_db
 health_bp = Blueprint("health", __name__)
 
 
+@health_bp.get("/")
+def root():
+    """Return service metadata as JSON regardless of Accept header."""
+    return (
+        jsonify(
+            {
+                "application": current_app.config["APP_NAME"],
+                "version": current_app.config["APP_VERSION"],
+                "status": "running",
+                "api_base": "/api",
+            }
+        ),
+        200,
+    )
+
+
 @health_bp.get("/health")
 def health():
     """Liveness probe: confirms the Flask/Gunicorn process is responsive."""
@@ -43,7 +59,7 @@ def info():
         {
             "application": current_app.config["APP_NAME"],
             "version": current_app.config["APP_VERSION"],
-            "purpose": "Task & Project Tracker (Stateless Flask + PostgreSQL + Redis)",
+            "purpose": "Collaborative Workspace API (Stateless Flask + PostgreSQL + Redis)",
             "backends": {
                 "database": "postgresql" if db.postgres else "sqlite",
                 "cache": "redis" if cache.using_redis else "memory",

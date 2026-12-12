@@ -43,4 +43,5 @@ patches:
       metadata:
         name: flask-devops-sample-config
       data:
+        APP_ENV: "development"
         GUNICORN_CMD_ARGS: "--workers=1 --threads=2 --log-level=debug"
