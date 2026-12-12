@@ -42,7 +42,7 @@ def _compute_trash_metadata(row: dict[str, Any]) -> tuple[str | None, int, str |
     expires_at: str | None = None
     if is_trashed and deleted_at is not None:
         try:
-            deleted_dt = dt.datetime.fromisoformat(deleted_at.replace("Z", "+00:00"))
+            deleted_dt = dt.datetime.fromisoformat(deleted_at)
             expires_at = format_timestamp(deleted_dt + dt.timedelta(days=retention_days))
         except ValueError:
             expires_at = None
@@ -245,8 +245,7 @@ def _compute_subtree_depth(
     queue: deque[tuple[int, int]] = deque([(root_page_id, 1)])
     while queue:
         current_id, depth = queue.popleft()
-        if depth > max_depth:
-            max_depth = depth
+        max_depth = max(max_depth, depth)
         for child_id in children_map.get(current_id, []):
             if child_id not in visited:
                 visited.add(child_id)

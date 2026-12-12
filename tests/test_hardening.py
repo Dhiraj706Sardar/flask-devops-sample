@@ -1,9 +1,9 @@
-from contextlib import contextmanager
 import os
 import threading
 import unittest
-from unittest import mock
 import uuid
+from contextlib import contextmanager
+from unittest import mock
 
 from app import create_app
 from app.cache import CacheClient
@@ -84,8 +84,7 @@ class ProductionConfigGuardTestCase(unittest.TestCase):
                 "Change-Me-Case-Insensitive",
             ]
             for bad_secret in invalid_secrets:
-                with self.subTest(bad_secret=bad_secret):
-                    with self.assertRaises(RuntimeError):
+                with self.subTest(bad_secret=bad_secret), self.assertRaises(RuntimeError):
                         create_app(
                             {
                                 "APP_ENV": "production",
@@ -300,7 +299,7 @@ class CacheClientHardeningTestCase(unittest.TestCase):
                 ]
                 with obs_lock:
                     observed.extend(local_vals)
-            except BaseException as exc:  # pragma: no cover - failure capture
+            except (RuntimeError, threading.BrokenBarrierError, ValueError) as exc:  # pragma: no cover - failure capture
                 with obs_lock:
                     errors.append(exc)
 
@@ -461,8 +460,10 @@ class DatabaseMigrationHardeningTestCase(unittest.TestCase):
 
         # Unlock and close must still execute if a migration raises
         failing_conn = _FakePgConn(fail_on_sql_substring="CREATE TABLE IF NOT EXISTS users")
-        with mock.patch("app.db.psycopg.connect", return_value=failing_conn):
-            with self.assertRaises(RuntimeError):
+        with (
+            mock.patch("app.db.psycopg.connect", return_value=failing_conn),
+            self.assertRaises(RuntimeError),
+        ):
                 db.init_schema()
 
         self.assertIn(("SELECT pg_advisory_lock(%s)", (PG_ADVISORY_LOCK_ID,)), failing_conn.events)
