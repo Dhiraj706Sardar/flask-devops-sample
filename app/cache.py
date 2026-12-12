@@ -1,9 +1,12 @@
 import json
+import logging
 import threading
 import time
 from typing import Any
 
 from flask import current_app
+
+logger = logging.getLogger(__name__)
 
 try:
     import redis
@@ -79,6 +82,46 @@ class CacheClient:
 
         with self._lock:
             self._memory.pop(key, None)
+
+    def incr(self, key: str, ttl_seconds: int = 60) -> int:
+        if self._redis is not None:
+            try:
+                pipe = self._redis.pipeline()
+                pipe.incr(key)
+                if ttl_seconds > 0:
+                    pipe.expire(key, ttl_seconds, nx=True)
+                results = pipe.execute()
+                return int(results[0])
+            except _REDIS_ERRORS as exc:
+                logger.warning("Redis incr failed for key %s: %s", key, exc)
+                return 1
+
+        with self._lock:
+            now = time.time()
+            item = self._memory.get(key)
+            if item is None or (item[1] and now > item[1]):
+                expires_at = now + ttl_seconds if ttl_seconds > 0 else 0
+                self._memory[key] = ("1", expires_at)
+                return 1
+            try:
+                current = int(item[0])
+            except ValueError:
+                current = 0
+            new_val = current + 1
+            self._memory[key] = (str(new_val), item[1])
+            return new_val
+
+    def get_namespace_version(self, workspace_id: int) -> int:
+        raw = self.get(f"ws_cache_ver:{workspace_id}")
+        if raw is None:
+            return 0
+        try:
+            return int(raw)
+        except ValueError:
+            return 0
+
+    def bump_namespace_version(self, workspace_id: int) -> int:
+        return self.incr(f"ws_cache_ver:{workspace_id}", ttl_seconds=86400)
 
     def ping(self) -> bool:
         if self._redis is None:

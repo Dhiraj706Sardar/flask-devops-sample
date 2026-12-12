@@ -97,7 +97,7 @@ case "$MODE" in
   gunicorn)
     setup_venv
     echo "Starting Gunicorn server on http://localhost:$PORT"
-    exec "$VENV_DIR/bin/gunicorn" --bind "0.0.0.0:$PORT" app:app
+    exec "$VENV_DIR/bin/gunicorn" --bind "0.0.0.0:$PORT" "app:create_app()"
     ;;
   docker)
     if ! command -v docker >/dev/null 2>&1; then

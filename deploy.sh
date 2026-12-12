@@ -200,7 +200,20 @@ deploy_k8s() {
       ;;
     apply)
       echo "Applying '$ENV_NAME' manifests with image $FULL_IMAGE..."
-      render_manifests "$overlay" | kubectl apply -f -
+      if [[ "$ENV_NAME" == "prod" ]]; then
+        local existing_jwt resolved_jwt
+        existing_jwt="$(kubectl get secret flask-devops-sample-secret -n "$namespace" -o jsonpath='{.data.JWT_SECRET}' 2>/dev/null | base64 -d 2>/dev/null || true)"
+        if [[ -n "${JWT_SECRET:-}" ]]; then
+          resolved_jwt="$JWT_SECRET"
+        elif [[ -n "$existing_jwt" && "$existing_jwt" != change-me* ]]; then
+          resolved_jwt="$existing_jwt"
+        else
+          resolved_jwt="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+        fi
+        render_manifests "$overlay" | sed "s|JWT_SECRET: change-me-jwt-secret-in-prod|JWT_SECRET: ${resolved_jwt}|g" | kubectl apply -f -
+      else
+        render_manifests "$overlay" | kubectl apply -f -
+      fi
       echo "Waiting for Deployment rollout in namespace '$namespace'..."
       kubectl rollout status deployment/flask-devops-sample -n "$namespace" --timeout=120s
       echo
