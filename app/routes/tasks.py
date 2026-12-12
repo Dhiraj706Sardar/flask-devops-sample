@@ -58,7 +58,7 @@ def _compute_trash_metadata(row: dict[str, Any]) -> tuple[str | None, int, str |
     expires_at: str | None = None
     if is_trashed and deleted_at is not None:
         try:
-            deleted_dt = dt.datetime.fromisoformat(deleted_at.replace("Z", "+00:00"))
+            deleted_dt = dt.datetime.fromisoformat(deleted_at)
             expires_at = format_timestamp(deleted_dt + dt.timedelta(days=retention_days))
         except ValueError:
             expires_at = None

@@ -252,7 +252,7 @@ def utc_now_iso(after: str | None = None) -> str:
         after_norm = format_timestamp(after)
         if after_norm:
             try:
-                after_dt = dt.datetime.fromisoformat(after_norm.replace("Z", "+00:00"))
+                after_dt = dt.datetime.fromisoformat(after_norm)
                 if now <= after_dt:
                     now = after_dt + dt.timedelta(microseconds=1)
             except ValueError:
@@ -265,9 +265,7 @@ def is_unique_violation(exc: BaseException) -> bool:
         return "unique" in str(exc).lower()
     if getattr(exc, "sqlstate", None) == "23505":
         return True
-    if psycopg is not None and isinstance(exc, psycopg.errors.UniqueViolation):
-        return True
-    return False
+    return psycopg is not None and isinstance(exc, psycopg.errors.UniqueViolation)
 
 
 def provision_personal_workspace(
