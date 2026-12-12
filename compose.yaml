@@ -4,15 +4,26 @@ services:
     ports:
       - "5000:5000"
     environment:
+      APP_ENV: development
+      APP_VERSION: 3.0.0-local
       DATABASE_URL: postgresql://taskuser:taskpass@postgres:5432/taskdb
       REDIS_URL: redis://redis:6379/0
       JWT_SECRET: local-dev-change-me
-      APP_VERSION: 2.0.0-local
+      RATE_LIMIT_AUTH_PER_MIN: "20"
+      RATE_LIMIT_API_PER_MIN: "120"
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - app
     restart: unless-stopped
 
   postgres:
